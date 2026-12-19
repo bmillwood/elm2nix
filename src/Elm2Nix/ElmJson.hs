@@ -6,6 +6,7 @@ module Elm2Nix.ElmJson
     Elm2NixError (..),
     toErrorMessage,
     readElmJson,
+    readElmVersion,
   )
 where
 
@@ -48,6 +49,21 @@ readElmJson path = do
       (Left . ElmJsonReadError)
       parseElmJson
       res
+
+-- | The "elm-version" field, which for an application is the exact compiler
+-- version that will build it.
+readElmVersion :: FilePath -> IO (Either Elm2NixError Text)
+readElmVersion path = do
+  res <- Json.eitherDecode <$> LBS.readFile path
+  pure $ do
+    obj <- either (Left . ElmJsonReadError) Right res
+    case obj of
+      Object hm -> do
+        version <- tryLookup hm "elm-version"
+        case version of
+          String v -> Right v
+          v -> Left (UnexpectedValue v)
+      v -> Left (UnexpectedValue v)
 
 parseElmJson :: Value -> Either Elm2NixError [Dep]
 parseElmJson obj =
