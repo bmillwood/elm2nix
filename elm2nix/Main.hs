@@ -17,7 +17,7 @@ import System.IO
 data Command
   = Init
   | Convert
-  | Snapshot {elmJson :: FilePath, writeTo :: FilePath}
+  | Snapshot {elmJson :: FilePath, elmVersion :: Maybe String, writeTo :: FilePath}
 
 main :: IO ()
 main = do
@@ -27,7 +27,7 @@ main = do
   case cmd of
     Convert -> Elm2Nix.convert
     Init -> Elm2Nix.initialize
-    Snapshot {elmJson, writeTo} -> Elm2Nix.snapshot elmJson writeTo
+    Snapshot {elmJson, elmVersion, writeTo} -> Elm2Nix.snapshot elmJson elmVersion writeTo
 
 getOpts :: IO Command
 getOpts = customExecParser p (infoH opts rest)
@@ -58,6 +58,12 @@ getOpts = customExecParser p (infoH opts rest)
     snapshotOpts =
       Snapshot
         <$> (arg "elm-json" <|> pure "elm.json")
+        <*> optional
+          ( strOption $
+              long "elm-version"
+                <> metavar "VERSION"
+                <> help "Elm compiler version the registry is for, which decides its format (default: elm-version from elm.json)"
+          )
         <*> (arg "write-to" <|> pure "registry.dat")
       where
         arg name =

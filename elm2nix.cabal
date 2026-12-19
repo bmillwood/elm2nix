@@ -29,7 +29,6 @@ library
     , aeson
     , async
     , bytestring
-    , binary
     , containers
     , here
     , prettyprinter
