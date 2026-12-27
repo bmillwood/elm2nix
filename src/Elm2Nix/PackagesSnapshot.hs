@@ -115,8 +115,9 @@ snapshot :: FilePath -> Maybe String -> FilePath -> IO ()
 snapshot elmJson elmVersionOverride writeTo = do
   deps <- either (error . toErrorMessage) id <$> readElmJson elmJson
   elmVersion <-
-    parseVersion
-      =<< maybe (either (error . toErrorMessage) id <$> readElmVersion elmJson) (pure . Text.pack) elmVersionOverride
+    case elmVersionOverride of
+      Just v -> parseVersion (Text.pack v)
+      Nothing -> either (error . toErrorMessage) parseVersion =<< readElmVersion elmJson
   let parseDep (k, v) = do
         name <- parseName (Text.pack k)
         version <- parseVersion (Text.pack v)
